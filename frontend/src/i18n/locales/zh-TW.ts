@@ -4158,6 +4158,17 @@ export default {
     },
     chamberLightOnToast: '腔室燈已開啟',
     chamberLightOffToast: '腔室燈已關閉',
+    liveview: {
+      label: '即時畫面攝影機',
+      chamber: '腔室',
+      birdseye: '俯視',
+      cameraNumber: '攝影機 {{id}}',
+      sharedNotice: '切換攝影機會同時變更印表機對所有觀看端（包括 Bambu Studio 與 Bambu Handy）輸出的即時畫面。',
+      infoLabel: '關於切換攝影機',
+      disconnected: '印表機未連線',
+      switchedToast: '已切換即時畫面至{{camera}}攝影機',
+      switchFailed: '切換即時畫面攝影機失敗',
+    },
   },
 
   // Groups management

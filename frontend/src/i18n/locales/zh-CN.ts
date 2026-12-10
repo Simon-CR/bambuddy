@@ -4158,6 +4158,17 @@ export default {
     },
     chamberLightOnToast: '腔室灯已开启',
     chamberLightOffToast: '腔室灯已关闭',
+    liveview: {
+      label: '实时画面摄像头',
+      chamber: '腔室',
+      birdseye: '俯视',
+      cameraNumber: '摄像头 {{id}}',
+      sharedNotice: '切换摄像头会同时更改打印机对所有观看端（包括 Bambu Studio 和 Bambu Handy）输出的实时画面。',
+      infoLabel: '关于切换摄像头',
+      disconnected: '打印机未连接',
+      switchedToast: '已切换实时画面至{{camera}}摄像头',
+      switchFailed: '切换实时画面摄像头失败',
+    },
   },
 
   // Groups management

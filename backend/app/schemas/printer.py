@@ -701,6 +701,8 @@ class PrinterStatus(BaseModel):
     store_to_sdcard: bool = False  # Store sent files on SD card
     timelapse: bool = False  # Timelapse recording active
     ipcam: bool = False  # Live view enabled
+    current_liveview: int | None = None  # Active liveview camera ID (4=chamber, 5=birdseye)
+    support_liveview_cams: list[int] = []  # Liveview camera IDs supported by this printer
     wifi_signal: int | None = None  # WiFi signal strength in dBm
     wired_network: bool = False  # Ethernet connection detected
     door_open: bool = False  # Enclosure door open (X1/P1S/P2S/H2*)

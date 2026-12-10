@@ -4171,6 +4171,17 @@ export default {
     },
     chamberLightOnToast: 'Kammerbeleuchtung eingeschaltet',
     chamberLightOffToast: 'Kammerbeleuchtung ausgeschaltet',
+    liveview: {
+      label: 'Liveview-Kamera',
+      chamber: 'Kammer',
+      birdseye: 'Vogelperspektive',
+      cameraNumber: 'Kamera {{id}}',
+      sharedNotice: 'Das Wechseln der Kamera ändert den aktiven Livestream auf dem Drucker für alle Zuschauer, einschließlich Bambu Studio und Bambu Handy.',
+      infoLabel: 'Hinweis zum Kamerawechsel',
+      disconnected: 'Drucker ist getrennt',
+      switchedToast: 'Liveview auf {{camera}}-Kamera umgeschaltet',
+      switchFailed: 'Wechseln der Liveview-Kamera fehlgeschlagen',
+    },
   },
 
   // Groups management

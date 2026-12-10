@@ -4158,6 +4158,17 @@ export default {
     },
     chamberLightOnToast: 'Luce camera accesa',
     chamberLightOffToast: 'Luce camera spenta',
+    liveview: {
+      label: 'Telecamera live',
+      chamber: 'Camera',
+      birdseye: 'Vista dall\'alto',
+      cameraNumber: 'Telecamera {{id}}',
+      sharedNotice: 'Cambiare telecamera modifica il flusso live attivo sulla stampante per tutti gli spettatori, inclusi Bambu Studio e Bambu Handy.',
+      infoLabel: 'Informazioni sul cambio telecamera',
+      disconnected: 'La stampante è disconnessa',
+      switchedToast: 'Vista live passata alla telecamera {{camera}}',
+      switchFailed: 'Impossibile cambiare la telecamera live',
+    },
   },
 
   // Groups management

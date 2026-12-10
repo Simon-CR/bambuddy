@@ -1780,6 +1780,45 @@ async def camera_access(
     return {"allowed": allowed}
 
 
+class LiveviewCameraRequest(BaseModel):
+    camera_id: int
+
+
+@router.post("/{printer_id}/camera/liveview")
+async def set_liveview_camera(
+    printer_id: int,
+    body: LiveviewCameraRequest,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    _: User | None = RequirePrinterPermissionIfAuthEnabled(Permission.PRINTERS_CONTROL),
+):
+    """Switch the active liveview camera on a multi-camera printer (#3870).
+
+    Changes the printer's single RTSP liveview stream globally (so Bambu Studio
+    and Bambu Handy switch too). Only accepts camera IDs reported by the
+    printer in ``support_liveview_cams`` (for example, 4 = chamber, 5 = birdseye).
+    """
+    from backend.app.services.printer_manager import printer_manager
+
+    await get_printer_or_404(printer_id, db)
+
+    client = printer_manager.get_client(printer_id)
+    if not client or not client.state.connected:
+        raise HTTPException(503, "Printer is not connected")
+
+    supported = list(getattr(client.state, "support_liveview_cams", None) or [])
+    if body.camera_id not in supported:
+        raise HTTPException(400, f"Camera {body.camera_id} is not supported by this printer")
+
+    if not printer_manager.set_liveview_camera(printer_id, body.camera_id):
+        raise HTTPException(503, "Printer is not connected")
+
+    return {
+        "success": True,
+        "camera_id": body.camera_id,
+        "message": f"Switched liveview camera to {body.camera_id}",
+    }
+
+
 @router.get("/{printer_id}/camera/status")
 async def camera_status(
     printer_id: int,

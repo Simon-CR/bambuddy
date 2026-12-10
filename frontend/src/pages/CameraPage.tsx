@@ -8,6 +8,7 @@ import { useToast } from '../contexts/ToastContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useStreamTokenSync } from '../hooks/useCameraStreamToken';
 import { ChamberLight } from '../components/icons/ChamberLight';
+import { LiveviewCameraSwitcher } from '../components/LiveviewCameraSwitcher';
 import { SkipObjectsModal, SkipObjectsIcon } from '../components/SkipObjectsModal';
 import { CameraDiagnoseModal } from '../components/CameraDiagnoseModal';
 import { useStreamImgRef } from '../hooks/useStreamImgRef';
@@ -103,6 +104,18 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
   // this page just switched away from.
   const snapshotRetriedRef = useRef(false);
   const snapshotRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const liveviewRefreshTimerRef = useRef<number | null>(null);
+  const streamModeRef = useRef(streamMode);
+  useEffect(() => {
+    streamModeRef.current = streamMode;
+  }, [streamMode]);
+
+  const clearLiveviewRefreshTimer = () => {
+    if (liveviewRefreshTimerRef.current !== null) {
+      window.clearTimeout(liveviewRefreshTimerRef.current);
+      liveviewRefreshTimerRef.current = null;
+    }
+  };
 
   // Fetch printer info for the title
   const { data: printer } = useQuery({
@@ -262,6 +275,7 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
       if (snapshotRetryTimerRef.current) {
         clearTimeout(snapshotRetryTimerRef.current);
       }
+      clearLiveviewRefreshTimer();
     };
   }, []);
 
@@ -439,6 +453,7 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
 
   const switchToMode = (newMode: 'stream' | 'snapshot') => {
     if (streamMode === newMode || transitioning) return;
+    clearLiveviewRefreshTimer();
     setTransitioning(true);
     setStreamLoading(true);
     setStreamError(false);
@@ -474,6 +489,7 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
 
   const refresh = () => {
     if (transitioning) return;
+    clearLiveviewRefreshTimer();
     snapshotRetriedRef.current = false;
     setTransitioning(true);
     setStreamLoading(true);
@@ -784,6 +800,26 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
               {t('camera.snapshot')}
             </button>
           </div>
+          {!printer?.external_camera_enabled && (
+            <LiveviewCameraSwitcher
+              printerId={id}
+              connected={status?.connected ?? false}
+              currentCamera={status?.current_liveview}
+              supportedCameras={status?.support_liveview_cams}
+              variant="header"
+              onSwitched={() => {
+                clearLiveviewRefreshTimer();
+                if (streamModeRef.current === 'snapshot') {
+                  liveviewRefreshTimerRef.current = window.setTimeout(() => {
+                    liveviewRefreshTimerRef.current = null;
+                    if (streamModeRef.current !== 'snapshot') return;
+                    setStreamLoading(true);
+                    setImageKey(Date.now());
+                  }, 800);
+                }
+              }}
+            />
+          )}
           <button
             onClick={() => chamberLightMutation.mutate(!status?.chamber_light)}
             disabled={!status?.connected || chamberLightMutation.isPending || !hasPermission('printers:control')}

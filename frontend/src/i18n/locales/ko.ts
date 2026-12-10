@@ -4002,6 +4002,17 @@ export default {
     },
     chamberLightOnToast: '챔버 조명 켜짐',
     chamberLightOffToast: '챔버 조명 꺼짐',
+    liveview: {
+      label: '라이브뷰 카메라',
+      chamber: '챔버',
+      birdseye: '버즈아이',
+      cameraNumber: '카메라 {{id}}',
+      sharedNotice: '카메라를 전환하면 Bambu Studio 및 Bambu Handy를 포함한 모든 시청자의 프린터 라이브 스트림이 함께 변경됩니다.',
+      infoLabel: '카메라 전환 안내',
+      disconnected: '프린터 연결이 끊어졌습니다',
+      switchedToast: '라이브뷰를 {{camera}} 카메라로 전환했습니다',
+      switchFailed: '라이브뷰 카메라 전환에 실패했습니다',
+    },
   },
   groups: {
     title: '그룹 관리',

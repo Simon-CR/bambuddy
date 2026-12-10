@@ -4171,6 +4171,17 @@ export default {
     },
     chamberLightOnToast: 'チャンバーライトをオンにしました',
     chamberLightOffToast: 'チャンバーライトをオフにしました',
+    liveview: {
+      label: 'ライブビューカメラ',
+      chamber: 'チャンバー',
+      birdseye: '俯瞰',
+      cameraNumber: 'カメラ {{id}}',
+      sharedNotice: 'カメラを切り替えると、Bambu Studio や Bambu Handy を含むすべての視聴者のライブ配信が切り替わります。',
+      infoLabel: 'カメラ切り替えについて',
+      disconnected: 'プリンターが切断されています',
+      switchedToast: 'ライブビューを{{camera}}カメラに切り替えました',
+      switchFailed: 'ライブビューカメラの切り替えに失敗しました',
+    },
   },
 
   // Groups management

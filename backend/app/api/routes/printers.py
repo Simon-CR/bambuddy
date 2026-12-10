@@ -940,6 +940,8 @@ async def _printer_status(db: AsyncSession, printer: Printer) -> PrinterStatus:
         store_to_sdcard=state.store_to_sdcard,
         timelapse=state.timelapse,
         ipcam=state.ipcam,
+        current_liveview=getattr(state, "current_liveview", None),
+        support_liveview_cams=list(getattr(state, "support_liveview_cams", None) or []),
         wifi_signal=state.wifi_signal,
         wired_network=state.wired_network,
         door_open=state.door_open,

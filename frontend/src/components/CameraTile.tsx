@@ -50,6 +50,10 @@ interface CameraTileProps {
   // finish time beside the time left while printing.
   temperatures?: CameraTileTemperatures | null;
   timeFormat?: TimeFormat;
+  // Incremented by CameraWall after a liveview camera switch (#3870) so a tile
+  // in snapshot mode immediately busts its frame instead of waiting for the
+  // next polling interval.
+  snapshotRefreshKey?: number;
 }
 
 // Tiles render lighter than EmbeddedCameraViewer's full window: lower fps,
@@ -121,6 +125,7 @@ export function CameraTile({
   queuePreheat = null,
   temperatures = null,
   timeFormat = 'system',
+  snapshotRefreshKey = 0,
 }: CameraTileProps) {
   const { t } = useTranslation();
   const [bust, setBust] = useState(0);
@@ -129,6 +134,7 @@ export function CameraTile({
   // no src (removing it closes the connection), so no re-render reopens it early.
   const [reopening, setReopening] = useState(false);
   const lastModeRef = useRef<CameraTileMode>(mode);
+  const lastSnapshotRefreshKeyRef = useRef(snapshotRefreshKey);
   // Every img this tile drops (leaving live mode, a renewal, unmounting) has
   // its stream closed; the /camera/stop sent on leaving live mode is skipped
   // while a dropped img still holds it.
@@ -190,6 +196,16 @@ export function CameraTile({
     const interval = setInterval(() => setBust((b) => b + 1), snapshotIntervalMs);
     return () => clearInterval(interval);
   }, [mode, snapshotIntervalMs]);
+
+  useEffect(() => {
+    if (snapshotRefreshKey === lastSnapshotRefreshKeyRef.current) return;
+    lastSnapshotRefreshKeyRef.current = snapshotRefreshKey;
+    if (mode === 'snapshot') {
+      setErrored(false);
+      snapshotRetriedRef.current = false;
+      setBust((b) => b + 1);
+    }
+  }, [snapshotRefreshKey, mode]);
 
   // A stream the server ended (its re-check, the camera dropping) fires no img
   // event: the tile would keep its last frame. Renew it, closing the old

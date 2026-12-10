@@ -1213,6 +1213,13 @@ class PrinterManager:
             return self._clients[printer_id].request_status_update()
         return False
 
+    def set_liveview_camera(self, printer_id: int, camera_id: int) -> bool:
+        """Switch the active liveview camera on a connected printer (#3870)."""
+        client = self._clients.get(printer_id)
+        if not client:
+            return False
+        return client.set_liveview_camera(camera_id)
+
     # Probe budget for test_connection (#1445). Was a fixed 2s sleep, which was
     # too short for P1S firmware whose broker / TLS handshake routinely takes
     # 3–5s to surface a CONNACK on a cold MQTT session. We now poll up to
@@ -1955,6 +1962,11 @@ def printer_state_to_dict(
         "exhaust_fan_present": state.exhaust_fan_present,
         # Chamber light state
         "chamber_light": state.chamber_light,
+        # Liveview camera selection (4=chamber, 5=birdseye, #3870). Pushed on
+        # WebSocket so Bambuddy stays in sync when Bambu Studio or Bambu Handy
+        # switches the printer's active camera.
+        "current_liveview": getattr(state, "current_liveview", None),
+        "support_liveview_cams": list(getattr(state, "support_liveview_cams", None) or []),
         # Active extruder for dual-nozzle printers (0=right, 1=left)
         "active_extruder": state.active_extruder,
         # Print speed mode (1=silent, 2=standard, 3=sport, 4=ludicrous)

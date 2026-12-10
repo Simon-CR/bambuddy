@@ -4201,6 +4201,17 @@ export default {
     },
     chamberLightOnToast: 'Kamerverlichting aan',
     chamberLightOffToast: 'Kamerverlichting uit',
+    liveview: {
+      label: 'Liveview-camera',
+      chamber: 'Kamer',
+      birdseye: 'Bovenaanzicht',
+      cameraNumber: 'Camera nr. {{id}}',
+      sharedNotice: 'Het wisselen van camera verandert de actieve livestream op de printer voor alle kijkers, inclusief Bambu Studio en Bambu Handy.',
+      infoLabel: 'Over het wisselen van camera',
+      disconnected: 'Printer is niet verbonden',
+      switchedToast: 'Liveview overgeschakeld naar {{camera}}-camera',
+      switchFailed: 'Wisselen van liveview-camera mislukt',
+    },
   },
 
   // Groups management

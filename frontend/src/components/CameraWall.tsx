@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueries } from '@tanstack/react-query';
 import { Settings as SettingsIcon } from 'lucide-react';
@@ -18,6 +18,7 @@ export interface CameraWallPrinter {
   id: number;
   name: string;
   camera_rotation?: number;
+  external_camera_enabled?: boolean;
 }
 
 // What a tile draws from a printer's status. PrinterStatus satisfies it; so
@@ -36,6 +37,9 @@ export interface CameraWallStatus {
   // Not in the kiosk feed: a kiosk tile shows neither (#3479).
   temperatures?: PrinterStatus['temperatures'];
   chamber_light?: boolean;
+  // Multi-camera liveview selection (#3870).
+  current_liveview?: number | null;
+  support_liveview_cams?: number[];
   // A queue job heating the printer before it is sent (#3839).
   queue_preheat?: CameraTilePreheat | null;
 }
@@ -78,6 +82,9 @@ const MIN_SNAPSHOT_SEC = 2;
 const MAX_SNAPSHOT_SEC = 60;
 const STATUS_MODES: CameraTileStatusMode[] = ['off', 'compact', 'full'];
 const CONTROLS_MODES: CamWallControlsMode[] = ['hover', 'always'];
+// Short pause after a liveview camera switch (#3870) so the printer's stream
+// switches before a snapshot tile fetches a fresh frame.
+const LIVEVIEW_SNAPSHOT_REFRESH_MS = 800;
 
 export function CameraWall({
   printers,
@@ -123,6 +130,31 @@ export function CameraWall({
   const [visibleIds, setVisibleIds] = useState<Set<number>>(() => new Set());
   const [showSettings, setShowSettings] = useState(false);
   const settingsRef = useRef<HTMLDivElement | null>(null);
+  const [snapshotRefreshByPrinter, setSnapshotRefreshByPrinter] = useState<Record<number, number>>({});
+  const snapshotRefreshTimersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
+
+  useEffect(() => {
+    const timers = snapshotRefreshTimersRef.current;
+    return () => {
+      for (const timer of timers.values()) {
+        clearTimeout(timer);
+      }
+      timers.clear();
+    };
+  }, []);
+
+  const scheduleSnapshotRefresh = useCallback((printerId: number) => {
+    const existing = snapshotRefreshTimersRef.current.get(printerId);
+    if (existing !== undefined) clearTimeout(existing);
+    const timer = setTimeout(() => {
+      snapshotRefreshTimersRef.current.delete(printerId);
+      setSnapshotRefreshByPrinter((prev) => ({
+        ...prev,
+        [printerId]: (prev[printerId] ?? 0) + 1,
+      }));
+    }, LIVEVIEW_SNAPSHOT_REFRESH_MS);
+    snapshotRefreshTimersRef.current.set(printerId, timer);
+  }, []);
 
   useEffect(() => {
     if (!showSettings) return;
@@ -367,6 +399,7 @@ export function CameraWall({
                 queuePreheat={status?.queue_preheat ?? null}
                 temperatures={status?.temperatures ?? null}
                 timeFormat={timeFormat}
+                snapshotRefreshKey={snapshotRefreshByPrinter[p.id] ?? 0}
                 onClick={onTileClick ? () => onTileClick(p.id, p.name) : undefined}
               />
               {/* Beside the tile, not in it: the tile is a button. Shown on
@@ -387,6 +420,10 @@ export function CameraWall({
                     connected={status?.connected ?? false}
                     printerState={status?.state ?? null}
                     chamberLight={status?.chamber_light ?? null}
+                    currentLiveview={status?.current_liveview ?? null}
+                    supportLiveviewCams={status?.support_liveview_cams}
+                    externalCameraEnabled={p.external_camera_enabled}
+                    onSwitched={() => scheduleSnapshotRefresh(p.id)}
                   />
                 </div>
               )}

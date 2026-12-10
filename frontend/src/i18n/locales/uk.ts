@@ -4198,6 +4198,17 @@ export default {
     },
     chamberLightOnToast: 'Світло в камері увімкнено',
     chamberLightOffToast: 'Світло в камері вимкнено',
+    liveview: {
+      label: 'Камера трансляції',
+      chamber: 'Камера друку',
+      birdseye: 'Вигляд зверху',
+      cameraNumber: 'Камера {{id}}',
+      sharedNotice: 'Перемикання камери змінює активний відеопотік принтера для всіх глядачів, зокрема Bambu Studio та Bambu Handy.',
+      infoLabel: 'Про перемикання камери',
+      disconnected: 'Принтер від’єднано',
+      switchedToast: 'Трансляцію перемкнено на камеру «{{camera}}»',
+      switchFailed: 'Не вдалося перемкнути камеру трансляції',
+    },
   },
 
   // Groups management
