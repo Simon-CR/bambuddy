@@ -455,6 +455,9 @@ class PrinterManager:
         # Queue preheat / heat soak in progress per printer (#3839): set by the
         # scheduler while a job heats before its upload, None otherwise.
         self._queue_preheat: dict[int, dict] = {}
+        # Last observed liveview camera index per printer (#3870) so external
+        # switches (Bambu Studio / Bambu Handy) also notify active RTSP readers.
+        self._last_liveview_cam: dict[int, int] = {}
 
     def get_printer(self, printer_id: int) -> PrinterInfo | None:
         """Get printer info by ID."""
@@ -887,6 +890,21 @@ class PrinterManager:
         if remembered:
             self._last_trays[printer_id] = remembered
 
+    def _track_liveview_camera_change(self, printer_id: int, state: PrinterState) -> None:
+        """Notify the camera route when MQTT reports a liveview camera change (#3870)."""
+        current = getattr(state, "current_liveview", None)
+        if not isinstance(current, int) or isinstance(current, bool):
+            return
+        previous = self._last_liveview_cam.get(printer_id)
+        self._last_liveview_cam[printer_id] = current
+        if previous is not None and previous != current:
+            try:
+                from backend.app.api.routes.camera import notify_liveview_camera_switched
+
+                notify_liveview_camera_switched(printer_id)
+            except Exception:  # noqa: BLE001 — never disrupt MQTT status handling
+                logger.debug("Failed to notify liveview camera switch for printer %s", printer_id, exc_info=True)
+
     async def connect_printer(self, printer: Printer) -> bool:
         """Connect to a printer."""
         if printer.id in self._clients:
@@ -895,6 +913,7 @@ class PrinterManager:
         printer_id = printer.id
 
         def on_state_change(state: PrinterState):
+            self._track_liveview_camera_change(printer_id, state)
             if self._on_status_change:
                 self._schedule_async(self._on_status_change(printer_id, state))
 
@@ -993,6 +1012,7 @@ class PrinterManager:
             del self._clients[printer_id]
         self._models.pop(printer_id, None)  # Clean up model cache
         self._printer_info.pop(printer_id, None)  # Clean up printer info cache
+        self._last_liveview_cam.pop(printer_id, None)
 
     def disconnect_all(self, timeout: float = 0):
         """Disconnect from all printers."""

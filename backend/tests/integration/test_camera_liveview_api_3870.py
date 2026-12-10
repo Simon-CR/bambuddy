@@ -30,7 +30,10 @@ async def test_switch_liveview_camera_success(async_client: AsyncClient, printer
     printer = await printer_factory(model="H3C")
     client = _mock_client(connected=True, current=4, supported=[4, 5])
 
-    with patch("backend.app.services.printer_manager.printer_manager") as pm:
+    with (
+        patch("backend.app.services.printer_manager.printer_manager") as pm,
+        patch("backend.app.api.routes.camera.notify_liveview_camera_switched") as notify,
+    ):
         pm.get_client.return_value = client
         pm.set_liveview_camera.return_value = True
         response = await async_client.post(
@@ -42,13 +45,17 @@ async def test_switch_liveview_camera_success(async_client: AsyncClient, printer
     assert response.json()["success"] is True
     assert response.json()["camera_id"] == 5
     pm.set_liveview_camera.assert_called_once_with(printer.id, 5)
+    notify.assert_called_once_with(printer.id)
 
 
 async def test_switch_liveview_camera_rejects_unsupported_camera(async_client: AsyncClient, printer_factory):
     printer = await printer_factory(model="H3C")
     client = _mock_client(connected=True, current=4, supported=[4, 5])
 
-    with patch("backend.app.services.printer_manager.printer_manager") as pm:
+    with (
+        patch("backend.app.services.printer_manager.printer_manager") as pm,
+        patch("backend.app.api.routes.camera.notify_liveview_camera_switched") as notify,
+    ):
         pm.get_client.return_value = client
         # Camera 1 is internal calibration only and not in support_liveview_cams
         response = await async_client.post(
@@ -58,13 +65,17 @@ async def test_switch_liveview_camera_rejects_unsupported_camera(async_client: A
 
     assert response.status_code == 400
     pm.set_liveview_camera.assert_not_called()
+    notify.assert_not_called()
 
 
 async def test_switch_liveview_camera_rejects_single_camera_printer(async_client: AsyncClient, printer_factory):
     printer = await printer_factory(model="X1C")
     client = _mock_client(connected=True, current=None, supported=[])
 
-    with patch("backend.app.services.printer_manager.printer_manager") as pm:
+    with (
+        patch("backend.app.services.printer_manager.printer_manager") as pm,
+        patch("backend.app.api.routes.camera.notify_liveview_camera_switched") as notify,
+    ):
         pm.get_client.return_value = client
         response = await async_client.post(
             f"/api/v1/printers/{printer.id}/camera/liveview",
@@ -73,27 +84,50 @@ async def test_switch_liveview_camera_rejects_single_camera_printer(async_client
 
     assert response.status_code == 400
     pm.set_liveview_camera.assert_not_called()
+    notify.assert_not_called()
 
 
 async def test_switch_liveview_camera_returns_503_when_disconnected(async_client: AsyncClient, printer_factory):
     printer = await printer_factory(model="H3C")
 
-    with patch("backend.app.services.printer_manager.printer_manager") as pm:
+    with (
+        patch("backend.app.services.printer_manager.printer_manager") as pm,
+        patch("backend.app.api.routes.camera.notify_liveview_camera_switched") as notify,
+    ):
         pm.get_client.return_value = None
         response = await async_client.post(
             f"/api/v1/printers/{printer.id}/camera/liveview",
             json={"camera_id": 5},
         )
     assert response.status_code == 503
+    notify.assert_not_called()
 
     disconnected_client = _mock_client(connected=False, current=4, supported=[4, 5])
-    with patch("backend.app.services.printer_manager.printer_manager") as pm:
+    with (
+        patch("backend.app.services.printer_manager.printer_manager") as pm,
+        patch("backend.app.api.routes.camera.notify_liveview_camera_switched") as notify,
+    ):
         pm.get_client.return_value = disconnected_client
         response = await async_client.post(
             f"/api/v1/printers/{printer.id}/camera/liveview",
             json={"camera_id": 5},
         )
     assert response.status_code == 503
+    notify.assert_not_called()
+
+    connected_client = _mock_client(connected=True, current=4, supported=[4, 5])
+    with (
+        patch("backend.app.services.printer_manager.printer_manager") as pm,
+        patch("backend.app.api.routes.camera.notify_liveview_camera_switched") as notify,
+    ):
+        pm.get_client.return_value = connected_client
+        pm.set_liveview_camera.return_value = False
+        response = await async_client.post(
+            f"/api/v1/printers/{printer.id}/camera/liveview",
+            json={"camera_id": 5},
+        )
+    assert response.status_code == 503
+    notify.assert_not_called()
 
 
 async def test_switch_liveview_camera_returns_404_for_missing_printer(async_client: AsyncClient):
@@ -169,7 +203,10 @@ async def test_switch_liveview_camera_enforces_printers_control_permission(async
     ).json()["access_token"]
 
     client = _mock_client(connected=True, current=4, supported=[4, 5])
-    with patch("backend.app.services.printer_manager.printer_manager") as pm:
+    with (
+        patch("backend.app.services.printer_manager.printer_manager") as pm,
+        patch("backend.app.api.routes.camera.notify_liveview_camera_switched") as notify,
+    ):
         pm.get_client.return_value = client
         pm.set_liveview_camera.return_value = True
 
@@ -179,6 +216,7 @@ async def test_switch_liveview_camera_enforces_printers_control_permission(async
             json={"camera_id": 5},
         )
         assert unauth.status_code == 401
+        notify.assert_not_called()
 
         # Viewer without printers:control -> 403
         forbidden = await async_client.post(
@@ -188,6 +226,7 @@ async def test_switch_liveview_camera_enforces_printers_control_permission(async
         )
         assert forbidden.status_code == 403
         pm.set_liveview_camera.assert_not_called()
+        notify.assert_not_called()
 
         # Operator with printers:control -> 200
         allowed = await async_client.post(
@@ -197,3 +236,4 @@ async def test_switch_liveview_camera_enforces_printers_control_permission(async
         )
         assert allowed.status_code == 200
         pm.set_liveview_camera.assert_called_once_with(printer.id, 5)
+        notify.assert_called_once_with(printer.id)
