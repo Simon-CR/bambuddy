@@ -1378,6 +1378,10 @@ class PrinterState:
     last_project_url: str | None = None
     timelapse: bool = False  # Timelapse recording active
     ipcam: bool = False  # Live view / camera streaming enabled
+    # Active liveview camera ID (4=chamber, 5=birdseye) and list of cameras
+    # this printer supports streaming live (from print.ipcam, #3870).
+    current_liveview: int | None = None
+    support_liveview_cams: list[int] = field(default_factory=list)
     wifi_signal: int | None = None  # WiFi signal strength in dBm
     wired_network: bool = False  # Ethernet connection detected (home_flag bit 18)
     # Enclosure door open (home_flag bit 23; models with a door sensor: X1/X1C/X1E/X2D/P2S/P3C/H2*)
@@ -6240,8 +6244,36 @@ class BambuMQTTClient:
             ipcam_data = data["ipcam"]
             self._debug_on_change("ipcam", ipcam_data, "[%s] ipcam field: %s", self.serial_number, ipcam_data)
             if isinstance(ipcam_data, dict):
-                # Check ipcam_record field for live view status
-                self.state.ipcam = ipcam_data.get("ipcam_record") == "enable"
+                # Check ipcam_record field for live view status (preserve on partial delta frames)
+                if "ipcam_record" in ipcam_data:
+                    self.state.ipcam = ipcam_data.get("ipcam_record") == "enable"
+                # Active liveview camera ID (4=chamber, 5=birdseye, #3870)
+                if "current_liveview" in ipcam_data:
+                    raw_cam = ipcam_data.get("current_liveview")
+                    if isinstance(raw_cam, int) and not isinstance(raw_cam, bool):
+                        if raw_cam != self.state.current_liveview:
+                            logger.debug(
+                                "[%s] current_liveview changed: %s -> %s",
+                                self.serial_number,
+                                self.state.current_liveview,
+                                raw_cam,
+                            )
+                        self.state.current_liveview = raw_cam
+                    elif raw_cam is None:
+                        self.state.current_liveview = None
+                # Supported liveview cameras (e.g. [5, 4] on H3C/P3C -> sorted [4, 5])
+                if "support_liveview_cams" in ipcam_data:
+                    raw_cams = ipcam_data.get("support_liveview_cams")
+                    if isinstance(raw_cams, list):
+                        parsed_cams = sorted({c for c in raw_cams if isinstance(c, int) and not isinstance(c, bool)})
+                        if parsed_cams != self.state.support_liveview_cams:
+                            logger.debug(
+                                "[%s] support_liveview_cams changed: %s -> %s",
+                                self.serial_number,
+                                self.state.support_liveview_cams,
+                                parsed_cams,
+                            )
+                        self.state.support_liveview_cams = parsed_cams
                 # Check timelapse field (H2D sends it here, not in xcam)
                 if "timelapse" in ipcam_data:
                     timelapse_enabled = ipcam_data.get("timelapse") == "enable"
@@ -8715,6 +8747,37 @@ class BambuMQTTClient:
             }
             self._client.publish(self.topic_publish, json.dumps(command), qos=1)
         logger.info("[%s] Set chamber lights %s (seq=%s)", self.serial_number, "on" if on else "off", seq_id)
+        return True
+
+    def set_liveview_camera(self, camera_id: int) -> bool:
+        """Switch the printer's active liveview camera (e.g. 4=chamber, 5=birdseye).
+
+        Sends Bambu's ``change_liveview_cam_idx`` command (#3870). Switching
+        changes the printer's single RTSP liveview feed globally for every
+        client watching it (Bambuddy, Bambu Studio, Bambu Handy).
+
+        Args:
+            camera_id: Camera ID reported in ``state.support_liveview_cams``
+
+        Returns:
+            True if command was published, False otherwise
+        """
+        if not self._client or not self.state.connected:
+            logger.warning("[%s] Cannot switch liveview camera: not connected", self.serial_number)
+            return False
+
+        seq_id = self._next_sequence_id()
+        command = {
+            "camera": {
+                "camera_id": camera_id,
+                "command": "change_liveview_cam_idx",
+                "peer_name": "studio",
+                "sequence_id": seq_id,
+                "version": 1,
+            }
+        }
+        self._client.publish(self.topic_publish, json.dumps(command), qos=1)
+        logger.info("[%s] Switched liveview camera to %s (seq=%s)", self.serial_number, camera_id, seq_id)
         return True
 
     def select_extruder(self, extruder: int) -> bool:

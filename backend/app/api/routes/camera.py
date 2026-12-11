@@ -110,6 +110,18 @@ _RTSP_FROZEN_SECONDS = 20.0
 # still scene costs one reconnect every few minutes instead of every 20 s, and a
 # real freeze on it is still recovered.
 _RTSP_STILL_RECHECK_SECONDS = 300.0
+# Fast recovery after a liveview camera switch (#3870). Multi-camera printers
+# (e.g. H3C switching between chamber and birdseye on the single RTSP stream)
+# often switch in-place within ~0.5-1s, but on longer-running streams or when
+# RTP timestamps jump between sensors ffmpeg can wedge duplicating the last
+# frame from the previous camera or hang on read. Watching aggressively for a
+# short window after a switch keeps in-place switches seamless while recovering
+# stalled streams in ~2.5s instead of waiting out the normal 20s/30s/300s
+# thresholds and full SIGTERM grace period.
+_RTSP_SWITCH_WATCH_WINDOW = 8.0
+_RTSP_SWITCH_FROZEN_SECONDS = 2.0
+_RTSP_SWITCH_READ_TIMEOUT = 2.5
+_RTSP_SWITCH_TERM_TIMEOUT = 0.3
 
 # Track active ffmpeg processes for cleanup
 _active_streams: dict[str, asyncio.subprocess.Process] = {}
@@ -125,6 +137,10 @@ _last_frame_times: dict[int, float] = {}
 
 # Track stream start times for each printer
 _stream_start_times: dict[int, float] = {}
+
+# Track the most recent liveview camera switch timestamp per printer (#3870)
+# so active RTSP readers can recover quickly if ffmpeg stalls mid-switch.
+_liveview_switch_times: dict[int, float] = {}
 
 # Open external camera streams per printer ID: a count, so one viewer's stream
 # ending (a Cam Wall tile renews every minute) leaves the printer active for
@@ -176,6 +192,12 @@ def get_buffered_frame(printer_id: int) -> bytes | None:
     Returns the JPEG frame data if available, or None if no active stream.
     """
     return _last_frames.get(printer_id)
+
+
+def notify_liveview_camera_switched(printer_id: int) -> None:
+    """Record a liveview camera switch so any active RTSP reader recovers fast if ffmpeg stalls."""
+    _liveview_switch_times[printer_id] = time.time()
+    _last_frames.pop(printer_id, None)
 
 
 def is_stream_active(printer_id: int) -> bool:
@@ -388,6 +410,7 @@ def _release_printer_frame_state(printer_id: int | None) -> None:
     _last_frames.pop(printer_id, None)
     _last_frame_times.pop(printer_id, None)
     _stream_start_times.pop(printer_id, None)
+    _liveview_switch_times.pop(printer_id, None)
 
 
 async def _drain_pipe(reader) -> None:
@@ -407,7 +430,12 @@ async def _drain_pipe(reader) -> None:
         return
 
 
-async def _terminate_ffmpeg(process: asyncio.subprocess.Process, stream_id: str | None = None) -> None:
+async def _terminate_ffmpeg(
+    process: asyncio.subprocess.Process,
+    stream_id: str | None = None,
+    *,
+    term_timeout: float | None = None,
+) -> None:
     """Terminate an ffmpeg process gracefully, then kill if needed.
 
     Drains stdout/stderr throughout, which is load-bearing rather than hygiene.
@@ -446,10 +474,11 @@ async def _terminate_ffmpeg(process: asyncio.subprocess.Process, stream_id: str 
     # StreamReader — so only drain stderr when nobody else owns it.
     if process.pid not in _stderr_tails:
         drainers.append(asyncio.create_task(_drain_pipe(process.stderr)))
+    effective_term_timeout = _FFMPEG_TERM_TIMEOUT if term_timeout is None else term_timeout
     try:
         process.terminate()
         try:
-            await asyncio.wait_for(process.wait(), timeout=_FFMPEG_TERM_TIMEOUT)
+            await asyncio.wait_for(process.wait(), timeout=effective_term_timeout)
         except TimeoutError:
             logger.warning("ffmpeg didn't terminate gracefully, killing (stream_id=%s)", stream_id)
             process.kill()
@@ -752,6 +781,7 @@ async def generate_rtsp_mjpeg_stream(
     # frozen ffmpeg.
     frozen_crc: int | None = None
     still_scene = False
+    skip_reconnect_delay = False
 
     try:
         while reconnect_count <= profile.rtsp_reconnect_max:
@@ -759,7 +789,14 @@ async def generate_rtsp_mjpeg_stream(
             if disconnect_event and disconnect_event.is_set():
                 break
 
-            if reconnect_count > 0:
+            if skip_reconnect_delay:
+                skip_reconnect_delay = False
+                logger.info(
+                    "RTSP reconnecting immediately after liveview camera switch for %s (stream_id=%s)",
+                    ip_address,
+                    stream_id,
+                )
+            elif reconnect_count > 0:
                 logger.info(
                     "RTSP reconnecting (%d/%d) for %s (stream_id=%s)",
                     reconnect_count,
@@ -777,6 +814,10 @@ async def generate_rtsp_mjpeg_stream(
                 )
                 if disconnect_event and disconnect_event.is_set():
                     break
+
+            # Record when this ffmpeg session starts so only switches triggered
+            # after spawn activate the post-switch stall watch window (#3870).
+            session_started_at = time.time()
 
             # Spawn ffmpeg
             process = await asyncio.create_subprocess_exec(
@@ -830,6 +871,7 @@ async def generate_rtsp_mjpeg_stream(
             last_change = time.time()
             identical_frames = 0
             frozen = False
+            switch_restart = False
             refused = False
 
             while True:
@@ -837,8 +879,14 @@ async def generate_rtsp_mjpeg_stream(
                     client_gone = True
                     break
 
+                switch_at = _liveview_switch_times.get(printer_id, 0.0) if printer_id is not None else 0.0
+                switch_watch_active = (
+                    switch_at > session_started_at and (time.time() - switch_at) <= _RTSP_SWITCH_WATCH_WINDOW
+                )
+                read_timeout = _RTSP_SWITCH_READ_TIMEOUT if switch_watch_active else 30.0
+
                 try:
-                    chunk = await asyncio.wait_for(process.stdout.read(8192), timeout=30.0)
+                    chunk = await asyncio.wait_for(process.stdout.read(8192), timeout=read_timeout)
 
                     if not chunk:
                         # ffmpeg exited — log stderr and break to reconnect
@@ -917,7 +965,17 @@ async def generate_rtsp_mjpeg_stream(
                             b"\r\n" + frame + b"\r\n"
                         )
 
-                        if now - last_change > (_RTSP_STILL_RECHECK_SECONDS if still_scene else _RTSP_FROZEN_SECONDS):
+                        switch_at = _liveview_switch_times.get(printer_id, 0.0) if printer_id is not None else 0.0
+                        switch_watch_active = (
+                            switch_at > session_started_at and (now - switch_at) <= _RTSP_SWITCH_WATCH_WINDOW
+                        )
+                        if switch_watch_active:
+                            stall_since = max(last_change, switch_at)
+                            if now - stall_since > _RTSP_SWITCH_FROZEN_SECONDS:
+                                frozen = True
+                                switch_restart = True
+                                break
+                        elif now - last_change > (_RTSP_STILL_RECHECK_SECONDS if still_scene else _RTSP_FROZEN_SECONDS):
                             frozen = True
                             frozen_crc = last_frame_crc
                             break
@@ -931,7 +989,16 @@ async def generate_rtsp_mjpeg_stream(
                         break
 
                     if frozen:
-                        if still_scene:
+                        if switch_restart:
+                            logger.info(
+                                "RTSP stream stalled after liveview camera switch for %s (stream_id=%s): "
+                                "%d identical frames over %.1fs, restarting ffmpeg",
+                                ip_address,
+                                stream_id,
+                                identical_frames,
+                                time.time() - max(last_change, switch_at),
+                            )
+                        elif still_scene:
                             logger.info(
                                 "RTSP still-scene re-check for %s (stream_id=%s), restarting ffmpeg",
                                 ip_address,
@@ -953,10 +1020,21 @@ async def generate_rtsp_mjpeg_stream(
                         break
 
                 except TimeoutError:
-                    stderr_text = await _read_ffmpeg_stderr(process)
-                    if stderr_text:
-                        logger.warning("ffmpeg stderr on timeout: %s", stderr_text)
-                    logger.warning("RTSP read timeout for %s (stream_id=%s)", ip_address, stream_id)
+                    switch_at = _liveview_switch_times.get(printer_id, 0.0) if printer_id is not None else 0.0
+                    if switch_watch_active or (
+                        switch_at > session_started_at and (time.time() - switch_at) <= _RTSP_SWITCH_WATCH_WINDOW
+                    ):
+                        switch_restart = True
+                        logger.info(
+                            "RTSP read stalled after liveview camera switch for %s (stream_id=%s), restarting ffmpeg",
+                            ip_address,
+                            stream_id,
+                        )
+                    else:
+                        stderr_text = await _read_ffmpeg_stderr(process)
+                        if stderr_text:
+                            logger.warning("ffmpeg stderr on timeout: %s", stderr_text)
+                        logger.warning("RTSP read timeout for %s (stream_id=%s)", ip_address, stream_id)
                     stream_ended = True
                     break
                 except asyncio.CancelledError:
@@ -976,7 +1054,11 @@ async def generate_rtsp_mjpeg_stream(
                 refused = refused or stderr_tail.input_state == "redirected"
 
             # Clean up this ffmpeg process before reconnecting or exiting
-            await _terminate_ffmpeg(process, stream_id)
+            await _terminate_ffmpeg(
+                process,
+                stream_id,
+                term_timeout=_RTSP_SWITCH_TERM_TIMEOUT if switch_restart else _FFMPEG_TERM_TIMEOUT,
+            )
             # Released after teardown, not before: _terminate_ffmpeg deliberately
             # leaves stderr to this collector, which has to keep draining while
             # the process is stopped or wait() can't observe the exit.
@@ -994,6 +1076,12 @@ async def generate_rtsp_mjpeg_stream(
                 break
 
             if stream_ended:
+                if switch_restart:
+                    reconnect_count = 0
+                    skip_reconnect_delay = True
+                    still_scene = False
+                    frozen_crc = None
+                    continue
                 # The budget is for failures in a row. A session that
                 # delivered video was a success, however it ended -- a stock
                 # X1C ends every session after about a minute, which under a
@@ -1524,6 +1612,7 @@ async def forget_printer(printer_id: int) -> None:
     _last_frames.pop(printer_id, None)
     _last_frame_times.pop(printer_id, None)
     _stream_start_times.pop(printer_id, None)
+    _liveview_switch_times.pop(printer_id, None)
     _active_external_streams.pop(printer_id, None)
     _external_live_readers.pop(printer_id, None)
 
@@ -1778,6 +1867,47 @@ async def camera_access(
     enable its camera button.
     """
     return {"allowed": allowed}
+
+
+class LiveviewCameraRequest(BaseModel):
+    camera_id: int
+
+
+@router.post("/{printer_id}/camera/liveview")
+async def set_liveview_camera(
+    printer_id: int,
+    body: LiveviewCameraRequest,
+    db: AsyncSession = Depends(get_db, scope="function"),
+    _: User | None = RequirePrinterPermissionIfAuthEnabled(Permission.PRINTERS_CONTROL),
+):
+    """Switch the active liveview camera on a multi-camera printer (#3870).
+
+    Changes the printer's single RTSP liveview stream globally (so Bambu Studio
+    and Bambu Handy switch too). Only accepts camera IDs reported by the
+    printer in ``support_liveview_cams`` (for example, 4 = chamber, 5 = birdseye).
+    """
+    from backend.app.services.printer_manager import printer_manager
+
+    await get_printer_or_404(printer_id, db)
+
+    client = printer_manager.get_client(printer_id)
+    if not client or not client.state.connected:
+        raise HTTPException(503, "Printer is not connected")
+
+    supported = list(getattr(client.state, "support_liveview_cams", None) or [])
+    if body.camera_id not in supported:
+        raise HTTPException(400, f"Camera {body.camera_id} is not supported by this printer")
+
+    if not printer_manager.set_liveview_camera(printer_id, body.camera_id):
+        raise HTTPException(503, "Printer is not connected")
+
+    notify_liveview_camera_switched(printer_id)
+
+    return {
+        "success": True,
+        "camera_id": body.camera_id,
+        "message": f"Switched liveview camera to {body.camera_id}",
+    }
 
 
 @router.get("/{printer_id}/camera/status")

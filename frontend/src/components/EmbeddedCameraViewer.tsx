@@ -6,6 +6,7 @@ import { api, getAuthToken, withStreamToken } from '../api/client';
 import { useToast } from '../contexts/ToastContext';
 import { useAuth } from '../contexts/AuthContext';
 import { ChamberLight } from './icons/ChamberLight';
+import { LiveviewCameraSwitcher } from './LiveviewCameraSwitcher';
 import { SkipObjectsModal, SkipObjectsIcon } from './SkipObjectsModal';
 import { CameraDiagnoseModal } from './CameraDiagnoseModal';
 import { useStreamImgRef } from '../hooks/useStreamImgRef';
@@ -781,6 +782,22 @@ export function EmbeddedCameraViewer({ printerId, printerName, viewerIndex = 0, 
             onMouseDown={handleImageMouseDown}
             draggable={false}
           />
+
+          {/* Liveview camera switcher (multi-camera printers, #3870) */}
+          {!printer?.external_camera_enabled && (
+            <div
+              className="absolute top-2 right-2 z-10 no-drag"
+              onTouchStart={(e) => e.stopPropagation()}
+            >
+              <LiveviewCameraSwitcher
+                printerId={printerId}
+                connected={status?.connected ?? false}
+                currentCamera={status?.current_liveview}
+                supportedCameras={status?.support_liveview_cams}
+                variant="overlay"
+              />
+            </div>
+          )}
 
           {/* Zoom controls */}
           <div className="absolute bottom-2 left-2 flex items-center gap-1 bg-black/60 rounded px-1.5 py-1 no-drag">

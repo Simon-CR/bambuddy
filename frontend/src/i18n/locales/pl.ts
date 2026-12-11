@@ -4203,6 +4203,17 @@ export default {
     },
     chamberLightOnToast: 'Oświetlenie komory włączone',
     chamberLightOffToast: 'Oświetlenie komory wyłączone',
+    liveview: {
+      label: 'Kamera podglądu na żywo',
+      chamber: 'Komora',
+      birdseye: 'Widok z góry',
+      cameraNumber: 'Kamera {{id}}',
+      sharedNotice: 'Zmiana kamery przełącza aktywny strumień na żywo drukarki dla wszystkich widzów, w tym Bambu Studio i Bambu Handy.',
+      infoLabel: 'Informacja o przełączaniu kamery',
+      disconnected: 'Drukarka jest rozłączona',
+      switchedToast: 'Przełączono podgląd na żywo na kamerę: {{camera}}',
+      switchFailed: 'Nie udało się przełączyć kamery podglądu na żywo',
+    },
   },
 
   // Groups management

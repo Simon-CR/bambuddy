@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { ConfirmModal } from './ConfirmModal';
 import { ChamberLight } from './icons/ChamberLight';
+import { LiveviewCameraSwitcher } from './LiveviewCameraSwitcher';
 
 interface CameraTileControlsProps {
   printerId: number;
@@ -14,6 +15,10 @@ interface CameraTileControlsProps {
   connected: boolean;
   printerState: string | null;
   chamberLight: boolean | null;
+  currentLiveview?: number | null;
+  supportLiveviewCams?: number[];
+  externalCameraEnabled?: boolean;
+  onSwitched?: (cameraId: number) => void;
 }
 
 const BUTTON =
@@ -33,6 +38,10 @@ export function CameraTileControls({
   connected,
   printerState,
   chamberLight,
+  currentLiveview,
+  supportLiveviewCams,
+  externalCameraEnabled,
+  onSwitched,
 }: CameraTileControlsProps) {
   const { t } = useTranslation();
   const { hasPermission } = useAuth();
@@ -93,7 +102,17 @@ export function CameraTileControls({
 
   return (
     <>
-      <div className="flex gap-1">
+      <div className="flex items-center gap-1">
+        {!externalCameraEnabled && (
+          <LiveviewCameraSwitcher
+            printerId={printerId}
+            connected={connected}
+            currentCamera={currentLiveview}
+            supportedCameras={supportLiveviewCams}
+            variant="tile"
+            onSwitched={onSwitched}
+          />
+        )}
         {isPrinting && (
           <>
             <button

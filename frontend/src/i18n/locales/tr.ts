@@ -4174,6 +4174,17 @@ export default {
     },
     chamberLightOnToast: 'Hazne ışığı açık',
     chamberLightOffToast: 'Hazne ışığı kapalı',
+    liveview: {
+      label: 'Canlı görüntü kamerası',
+      chamber: 'Hazne',
+      birdseye: 'Kuş bakışı',
+      cameraNumber: 'Kamera {{id}}',
+      sharedNotice: 'Kamerayı değiştirmek, Bambu Studio ve Bambu Handy dahil tüm izleyiciler için yazıcının aktif canlı yayınını değiştirir.',
+      infoLabel: 'Kamera değiştirme hakkında',
+      disconnected: 'Yazıcı bağlantısı kesildi',
+      switchedToast: 'Canlı görüntü {{camera}} kamerasına geçirildi',
+      switchFailed: 'Canlı görüntü kamerası değiştirilemedi',
+    },
   },
 
   // Grup yönetimi

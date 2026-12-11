@@ -4233,6 +4233,17 @@ errors: {
     },
     chamberLightOnToast: 'Kammarljus på',
     chamberLightOffToast: 'Kammarljus av',
+    liveview: {
+      label: 'Direktvisningskamera',
+      chamber: 'Kammare',
+      birdseye: 'Fågelperspektiv',
+      cameraNumber: 'Kamera {{id}}',
+      sharedNotice: 'Att byta kamera ändrar den aktiva direktströmmen på skrivaren för alla tittare, inklusive Bambu Studio och Bambu Handy.',
+      infoLabel: 'Om kamerabyte',
+      disconnected: 'Skrivaren är frånkopplad',
+      switchedToast: 'Bytte direktvisning till {{camera}}-kameran',
+      switchFailed: 'Kunde inte byta direktvisningskamera',
+    },
   },
 
   // Groups management

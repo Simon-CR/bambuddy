@@ -455,6 +455,9 @@ class PrinterManager:
         # Queue preheat / heat soak in progress per printer (#3839): set by the
         # scheduler while a job heats before its upload, None otherwise.
         self._queue_preheat: dict[int, dict] = {}
+        # Last observed liveview camera index per printer (#3870) so external
+        # switches (Bambu Studio / Bambu Handy) also notify active RTSP readers.
+        self._last_liveview_cam: dict[int, int] = {}
 
     def get_printer(self, printer_id: int) -> PrinterInfo | None:
         """Get printer info by ID."""
@@ -887,6 +890,21 @@ class PrinterManager:
         if remembered:
             self._last_trays[printer_id] = remembered
 
+    def _track_liveview_camera_change(self, printer_id: int, state: PrinterState) -> None:
+        """Notify the camera route when MQTT reports a liveview camera change (#3870)."""
+        current = getattr(state, "current_liveview", None)
+        if not isinstance(current, int) or isinstance(current, bool):
+            return
+        previous = self._last_liveview_cam.get(printer_id)
+        self._last_liveview_cam[printer_id] = current
+        if previous is not None and previous != current:
+            try:
+                from backend.app.api.routes.camera import notify_liveview_camera_switched
+
+                notify_liveview_camera_switched(printer_id)
+            except Exception:  # noqa: BLE001 — never disrupt MQTT status handling
+                logger.debug("Failed to notify liveview camera switch for printer %s", printer_id, exc_info=True)
+
     async def connect_printer(self, printer: Printer) -> bool:
         """Connect to a printer."""
         if printer.id in self._clients:
@@ -895,6 +913,7 @@ class PrinterManager:
         printer_id = printer.id
 
         def on_state_change(state: PrinterState):
+            self._track_liveview_camera_change(printer_id, state)
             if self._on_status_change:
                 self._schedule_async(self._on_status_change(printer_id, state))
 
@@ -993,6 +1012,7 @@ class PrinterManager:
             del self._clients[printer_id]
         self._models.pop(printer_id, None)  # Clean up model cache
         self._printer_info.pop(printer_id, None)  # Clean up printer info cache
+        self._last_liveview_cam.pop(printer_id, None)
 
     def disconnect_all(self, timeout: float = 0):
         """Disconnect from all printers."""
@@ -1212,6 +1232,13 @@ class PrinterManager:
         if printer_id in self._clients:
             return self._clients[printer_id].request_status_update()
         return False
+
+    def set_liveview_camera(self, printer_id: int, camera_id: int) -> bool:
+        """Switch the active liveview camera on a connected printer (#3870)."""
+        client = self._clients.get(printer_id)
+        if not client:
+            return False
+        return client.set_liveview_camera(camera_id)
 
     # Probe budget for test_connection (#1445). Was a fixed 2s sleep, which was
     # too short for P1S firmware whose broker / TLS handshake routinely takes
@@ -1955,6 +1982,11 @@ def printer_state_to_dict(
         "exhaust_fan_present": state.exhaust_fan_present,
         # Chamber light state
         "chamber_light": state.chamber_light,
+        # Liveview camera selection (4=chamber, 5=birdseye, #3870). Pushed on
+        # WebSocket so Bambuddy stays in sync when Bambu Studio or Bambu Handy
+        # switches the printer's active camera.
+        "current_liveview": getattr(state, "current_liveview", None),
+        "support_liveview_cams": list(getattr(state, "support_liveview_cams", None) or []),
         # Active extruder for dual-nozzle printers (0=right, 1=left)
         "active_extruder": state.active_extruder,
         # Print speed mode (1=silent, 2=standard, 3=sport, 4=ludicrous)

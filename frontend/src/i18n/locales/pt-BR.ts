@@ -4158,6 +4158,17 @@ export default {
     },
     chamberLightOnToast: 'Luz da câmara ligada',
     chamberLightOffToast: 'Luz da câmara desligada',
+    liveview: {
+      label: 'Câmera ao vivo',
+      chamber: 'Câmara',
+      birdseye: 'Vista superior',
+      cameraNumber: 'Câmera {{id}}',
+      sharedNotice: 'Trocar de câmera altera a transmissão ao vivo ativa na impressora para todos os espectadores, incluindo Bambu Studio e Bambu Handy.',
+      infoLabel: 'Sobre a troca de câmera',
+      disconnected: 'A impressora está desconectada',
+      switchedToast: 'Visualização ao vivo alterada para a câmera {{camera}}',
+      switchFailed: 'Falha ao trocar a câmera ao vivo',
+    },
   },
 
   // Groups management

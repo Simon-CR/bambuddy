@@ -826,6 +826,8 @@ export interface PrinterStatus {
   store_to_sdcard: boolean;  // Store sent files on SD card
   timelapse: boolean;  // Timelapse recording active
   ipcam: boolean;  // Live view enabled
+  current_liveview?: number | null;  // Active liveview camera ID (4=chamber, 5=birdseye)
+  support_liveview_cams?: number[];  // Liveview camera IDs supported by this printer
   wifi_signal: number | null;  // WiFi signal strength in dBm
   wired_network: boolean;  // Ethernet connection detected
   door_open: boolean;  // Enclosure door open (models with a door sensor: X1/X1C/X1E/X2D/P2S/H2*)
@@ -6220,6 +6222,16 @@ export const api = {
     request<{ success: boolean; message: string }>(`/printers/${printerId}/chamber-light?on=${on}`, {
       method: 'POST',
     }),
+
+  // Liveview Camera Switch (multi-camera printers such as H3C / P3C, #3870)
+  setLiveviewCamera: (printerId: number, cameraId: number) =>
+    request<{ success: boolean; camera_id: number; message: string }>(
+      `/printers/${printerId}/camera/liveview`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ camera_id: cameraId }),
+      }
+    ),
 
   // AMS Drying Control
   startDrying: (printerId: number, amsId: number, temp: number, duration: number, filament: string = '', rotateTray: boolean = false) =>

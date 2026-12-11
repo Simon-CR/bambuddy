@@ -4159,6 +4159,17 @@ export default {
     },
     chamberLightOnToast: 'Lumière de la chambre allumée',
     chamberLightOffToast: 'Lumière de la chambre éteinte',
+    liveview: {
+      label: 'Caméra en direct',
+      chamber: 'Chambre',
+      birdseye: 'Vue du dessus',
+      cameraNumber: 'Caméra {{id}}',
+      sharedNotice: 'Changer de caméra modifie le flux en direct actif sur l\'imprimante pour tous les spectateurs, y compris Bambu Studio et Bambu Handy.',
+      infoLabel: 'À propos du changement de caméra',
+      disconnected: 'L\'imprimante est déconnectée',
+      switchedToast: 'Flux en direct basculé sur la caméra {{camera}}',
+      switchFailed: 'Échec du changement de caméra en direct',
+    },
   },
 
   // Groups management
