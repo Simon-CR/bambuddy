@@ -2003,7 +2003,7 @@ export default {
       resumeAfterFailureFailed: 'キューの再開に失敗しました',
     },
     resumeModelAfterFailure: {
-      banner: '任意の {{model}} 向けのジョブが待機中です ({{count}}): 空いているすべての {{model}} で最後の印刷が失敗しました',
+      banner: '任意の {{model}} 向けのジョブが待機中です ({{count}}): 空いている {{model}} で最後の印刷が失敗しました',
       bannerHint: 'プリンターの問題を解決してから再開し、ブロックを解除してください。ジョブは次に空いた {{model}} で開始されます。',
       confirmMessage: '使用できるすべての {{model}} プリンターで前回の印刷によるブロックを解除します。続行する前にプリンターの準備ができていることを確認してください。',
     },
@@ -3959,6 +3959,8 @@ export default {
 
   // Login page
   login: {
+    showPassword: "パスワードを表示",
+    hidePassword: "パスワードを隠す",
     retrying: 'Bambuddy に接続できません。再試行しています…',
     title: 'Bambuddy ログイン',
     subtitle: 'アカウントにサインイン',
@@ -7525,6 +7527,7 @@ export default {
   modelViewer: {
     stepConverting: 'STEPモデルを変換中… {{seconds}}秒',
     stepSlowHint: 'サイズの大きいSTEPファイルは1分以上かかることがあります。',
+    webglUnavailable: "3DプレビューにはWebGLが必要ですが、このブラウザーでは起動できませんでした。ハードウェアアクセラレーションが有効になっているか確認するか、3Dプレビューを表示している他のタブを閉じてください。",
     openInSlicer: 'スライサーで開く',
     openInSlicerWith: '{{slicer}}で開く',
     moreSlicerOptions: 'その他のスライサーオプション',
@@ -10098,8 +10101,10 @@ export default {
       startStaged: "待機中のジョブを開始",
       sensorInterlock: "センサーによりブロック中",
       powerOnFailed: "プリンターの電源が入りませんでした",
+      restoreFile: "ゴミ箱からファイルを復元",
       loadFilamentOn: "フィラメントをセット:",
       plateChangerEmpty: "プレートチェンジャーが空です",
+      noSdCard: "SDカードを挿入してください",
       replaceSpool: "スプールを交換",
       replaceSpoolOn: "スプールを交換:",
     },
@@ -10114,6 +10119,7 @@ export default {
     },
     openPrinter: "プリンターを開く",
     openQueue: "キューを開く",
+    openTrash: "ゴミ箱を開く",
     actionFailed: "操作に失敗しました",
   },
 };

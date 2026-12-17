@@ -2022,7 +2022,7 @@ export default {
       resumeAfterFailureFailed: 'Nie udało się wznowić kolejki',
     },
     resumeModelAfterFailure: {
-      banner: 'Zadania dla dowolnej {{model}} czekają ({{count}}): ostatni wydruk nie powiódł się na każdej wolnej {{model}}',
+      banner: 'Zadania dla dowolnej {{model}} czekają ({{count}}): ostatni wydruk nie powiódł się na wolnej {{model}}',
       bannerHint: 'Napraw drukarki, a potem wznów, aby zdjąć blokadę. Zadania uruchomią się wtedy na następnej wolnej {{model}}.',
       confirmMessage: 'Zdejmij blokadę po poprzednim wydruku na każdej drukarce {{model}}, której możesz używać. Przed kontynuowaniem upewnij się, że drukarki są gotowe.',
     },
@@ -3991,6 +3991,8 @@ export default {
 
   // Login page
   login: {
+    showPassword: "Pokaż hasło",
+    hidePassword: "Ukryj hasło",
     retrying: 'Nie można połączyć się z Bambuddy. Ponawianie…',
     title: 'Logowanie do Bambuddy',
     subtitle: 'Zaloguj się na swoje konto',
@@ -7577,6 +7579,7 @@ export default {
   modelViewer: {
     stepConverting: 'Konwertowanie modelu STEP… {{seconds}} s',
     stepSlowHint: 'Duże pliki STEP mogą wymagać minuty lub dłużej.',
+    webglUnavailable: "Podgląd 3D wymaga WebGL, a ta przeglądarka nie mogła go uruchomić. Sprawdź, czy akceleracja sprzętowa jest włączona, lub zamknij inne karty z podglądami 3D.",
     openInSlicer: 'Otwórz w slicerze',
     openInSlicerWith: 'Otwórz w {{slicer}}',
     moreSlicerOptions: 'Więcej opcji slicera',
@@ -10152,8 +10155,10 @@ export default {
       startStaged: "Uruchom przygotowane zadanie",
       sensorInterlock: "Zablokowane przez czujnik",
       powerOnFailed: "Drukarka nie włączyła się",
+      restoreFile: "Przywróć plik z kosza",
       loadFilamentOn: "Załaduj filament do",
       plateChangerEmpty: "Zmieniarka płyt pusta",
+      noSdCard: "Włóż kartę SD",
       replaceSpool: "Wymień szpulę",
       replaceSpoolOn: "Wymień szpulę w",
     },
@@ -10168,6 +10173,7 @@ export default {
     },
     openPrinter: "Otwórz drukarkę",
     openQueue: "Otwórz kolejkę",
+    openTrash: "Otwórz kosz",
     actionFailed: "Akcja nie powiodła się",
   },
 };

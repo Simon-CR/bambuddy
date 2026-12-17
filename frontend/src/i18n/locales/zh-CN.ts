@@ -2004,7 +2004,7 @@ export default {
       resumeAfterFailureFailed: '恢复队列失败',
     },
     resumeModelAfterFailure: {
-      banner: '任意 {{model}} 的任务正在等待 ({{count}})：每台空闲 {{model}} 的上一次打印均失败',
+      banner: '任意 {{model}} 的任务正在等待 ({{count}})：有空闲 {{model}} 的上一次打印失败',
       bannerHint: '修复打印机后继续以解除阻止。任务将在下一台空闲的 {{model}} 上开始。',
       confirmMessage: '解除你可使用的所有 {{model}} 打印机上的前次打印阻止。继续之前请确认打印机已就绪。',
     },
@@ -3946,6 +3946,8 @@ export default {
 
   // Login page
   login: {
+    showPassword: "显示密码",
+    hidePassword: "隐藏密码",
     retrying: '无法连接 Bambuddy，正在重试…',
     title: 'Bambuddy 登录',
     subtitle: '登录您的账户',
@@ -7511,6 +7513,7 @@ export default {
   modelViewer: {
     stepConverting: '正在转换 STEP 模型… {{seconds}} 秒',
     stepSlowHint: '较大的 STEP 文件可能需要一分钟或更长时间。',
+    webglUnavailable: "3D 预览需要 WebGL，但此浏览器无法启动它。请检查是否已开启硬件加速，或关闭其他显示 3D 预览的标签页。",
     openInSlicer: '在切片软件中打开',
     openInSlicerWith: '用{{slicer}}打开',
     moreSlicerOptions: '更多切片软件选项',
@@ -10082,8 +10085,10 @@ export default {
       startStaged: "启动已暂存的任务",
       sensorInterlock: "被传感器阻止",
       powerOnFailed: "打印机未能开机",
+      restoreFile: "从回收站恢复文件",
       loadFilamentOn: "装入耗材到",
       plateChangerEmpty: "换板器已空",
+      noSdCard: "插入 SD 卡",
       replaceSpool: "更换料盘",
       replaceSpoolOn: "更换料盘：",
     },
@@ -10098,6 +10103,7 @@ export default {
     },
     openPrinter: "打开打印机",
     openQueue: "打开队列",
+    openTrash: "打开回收站",
     actionFailed: "操作失败",
   },
 };

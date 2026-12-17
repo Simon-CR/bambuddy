@@ -2004,7 +2004,7 @@ export default {
       resumeAfterFailureFailed: 'Échec de la reprise de la file',
     },
     resumeModelAfterFailure: {
-      banner: "Des tâches pour n'importe quelle {{model}} attendent ({{count}}) : la dernière impression a échoué sur chaque {{model}} libre",
+      banner: "Des tâches pour n'importe quelle {{model}} attendent ({{count}}) : la dernière impression a échoué sur une {{model}} libre",
       bannerHint: 'Corrigez les imprimantes, puis reprenez pour lever le blocage. Les tâches démarreront sur la prochaine {{model}} libre.',
       confirmMessage: "Lever le blocage lié à l'impression précédente sur toutes les imprimantes {{model}} que vous pouvez utiliser. Vérifiez que les imprimantes sont prêtes avant de continuer.",
     },
@@ -3947,6 +3947,8 @@ export default {
 
   // Login page
   login: {
+    showPassword: "Afficher le mot de passe",
+    hidePassword: "Masquer le mot de passe",
     retrying: 'Impossible de joindre Bambuddy. Nouvelle tentative…',
     title: 'Connexion Bambuddy',
     subtitle: 'Connectez-vous à votre compte',
@@ -7512,6 +7514,7 @@ export default {
   modelViewer: {
     stepConverting: 'Conversion du modèle STEP… {{seconds}} s',
     stepSlowHint: 'Les gros fichiers STEP peuvent prendre une minute ou plus.',
+    webglUnavailable: "L'aperçu 3D nécessite WebGL, et ce navigateur n'a pas pu le démarrer. Vérifiez que l'accélération matérielle est activée, ou fermez les autres onglets qui affichent des aperçus 3D.",
     openInSlicer: 'Ouvrir dans le Slicer',
     openInSlicerWith: 'Ouvrir dans {{slicer}}',
     moreSlicerOptions: "Plus d'options de slicer",
@@ -10085,8 +10088,10 @@ export default {
       startStaged: "Lancer la tâche en attente",
       sensorInterlock: "Bloqué par un capteur",
       powerOnFailed: "L'imprimante ne s'est pas allumée",
+      restoreFile: "Restaurer le fichier depuis la corbeille",
       loadFilamentOn: "Charger du filament sur",
       plateChangerEmpty: "Changeur de plateaux vide",
+      noSdCard: "Insérez une carte SD",
       replaceSpool: "Remplacer la bobine",
       replaceSpoolOn: "Remplacer la bobine sur",
     },
@@ -10101,6 +10106,7 @@ export default {
     },
     openPrinter: "Ouvrir l'imprimante",
     openQueue: "Ouvrir la file",
+    openTrash: "Ouvrir la corbeille",
     actionFailed: "Échec de l'action",
   },
 };

@@ -254,6 +254,9 @@ class PrintQueueItemResponse(BaseModel):
     required_filament_types: list[str] | None = None  # Required filament types for model-based assignment
     filament_overrides: list[dict] | None = None  # Filament overrides for model-based assignment
     waiting_reason: str | None = None  # Why this job hasn't started yet (empty once it can)
+    # Models whose printers a waiting "any model" job is held from by their
+    # failed last print, for the Resume banner (#3965). Empty otherwise.
+    gate_failed_models: list[str] = []
     archive_id: int | None  # None if library_file_id is set (archive created at print start)
     library_file_id: int | None  # For queue items from library files
     cost_center_id: int | None = None
@@ -669,10 +672,12 @@ class QueueTodoEntry(BaseModel):
     kind: Literal[
         "plate_clear",
         "plate_changer_empty",
+        "no_sd_card",
         "load_filament",
         "start_staged",
         "sensor_interlock",
         "power_on_failed",
+        "restore_file",
     ]
     jobs: list[QueueTodoJob]
     # What a load_filament entry waits for: filaments to load, or spools that are too short.

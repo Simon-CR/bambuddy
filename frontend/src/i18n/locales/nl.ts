@@ -2020,7 +2020,7 @@ export default {
       resumeAfterFailureFailed: 'Wachtrij hervatten mislukt',
     },
     resumeModelAfterFailure: {
-      banner: 'Opdrachten voor elke {{model}} wachten ({{count}}): de laatste print is op elke vrije {{model}} mislukt',
+      banner: 'Opdrachten voor elke {{model}} wachten ({{count}}): de laatste print is op een vrije {{model}} mislukt',
       bannerHint: 'Los het probleem met de printers op en hervat om de blokkade op te heffen. De opdrachten starten dan op de volgende vrije {{model}}.',
       confirmMessage: 'De blokkade na een mislukte print opheffen op alle {{model}}-printers die je mag gebruiken. Zorg dat de printers klaar zijn voordat je doorgaat.',
     },
@@ -3138,7 +3138,7 @@ export default {
     financeBudgetResetDay: 'Resetdag',
     financeBudgetResetDayHelp: 'Voor korte maanden wordt op de laatste dag van de maand gereset.',
     financeBudgetResetTimezone: 'Tijdzone voor reset',
-    financeBudgetResetTimezoneHelp: 'Start van budgetperiode wordt in deze tijdzone berekend.")',
+    financeBudgetResetTimezoneHelp: 'Start van budgetperiode wordt in deze tijdzone berekend.',
     rebuildLedger: 'Portemonnee-grootboek opnieuw opbouwen',
     rebuildLedgerStarted: 'Opnieuw opbouwen van grootboek gestart',
     rebuildLedgerConfirmTitle: 'Portemonnee-grootboek opnieuw opbouwen?',
@@ -3989,6 +3989,8 @@ export default {
 
   // Login page
   login: {
+    showPassword: "Wachtwoord tonen",
+    hidePassword: "Wachtwoord verbergen",
     retrying: 'Bambuddy is niet bereikbaar. Opnieuw proberen…',
     title: 'Bambuddy-login',
     subtitle: 'Log in op je account',
@@ -7575,6 +7577,7 @@ export default {
   modelViewer: {
     stepConverting: 'STEP-model wordt geconverteerd… {{seconds}} s',
     stepSlowHint: 'Grote STEP-bestanden kunnen een minuut of langer duren.',
+    webglUnavailable: "De 3D-voorvertoning heeft WebGL nodig en deze browser kon het niet starten. Controleer of hardwareversnelling aan staat, of sluit andere tabbladen met 3D-voorvertoningen.",
     openInSlicer: 'Openen in slicer',
     openInSlicerWith: 'Openen in {{slicer}}',
     moreSlicerOptions: 'Meer sliceropties',
@@ -10150,8 +10153,10 @@ export default {
       startStaged: "Gereedstaande opdracht starten",
       sensorInterlock: "Geblokkeerd door een sensor",
       powerOnFailed: "Printer is niet ingeschakeld",
+      restoreFile: "Bestand uit de prullenbak terugzetten",
       loadFilamentOn: "Filament laden op",
       plateChangerEmpty: "Plaatwisselaar leeg",
+      noSdCard: "Plaats een SD-kaart",
       replaceSpool: "Spoel vervangen",
       replaceSpoolOn: "Spoel vervangen op",
     },
@@ -10166,6 +10171,7 @@ export default {
     },
     openPrinter: "Printer openen",
     openQueue: "Wachtrij openen",
+    openTrash: "Prullenbak openen",
     actionFailed: "Actie mislukt",
   },
 };

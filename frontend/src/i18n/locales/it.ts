@@ -2004,7 +2004,7 @@ export default {
       resumeAfterFailureFailed: 'Ripresa della coda non riuscita',
     },
     resumeModelAfterFailure: {
-      banner: "Lavori per qualsiasi {{model}} in attesa ({{count}}): l'ultima stampa non è riuscita su ogni {{model}} libera",
+      banner: "Lavori per qualsiasi {{model}} in attesa ({{count}}): l'ultima stampa non è riuscita su una {{model}} libera",
       bannerHint: 'Risolvi il problema delle stampanti, poi riprendi per rimuovere il blocco. I lavori partiranno sulla prossima {{model}} libera.',
       confirmMessage: 'Rimuovi il blocco della stampa precedente su tutte le stampanti {{model}} che puoi usare. Assicurati che le stampanti siano pronte prima di continuare.',
     },
@@ -3946,6 +3946,8 @@ export default {
 
   // Login page
   login: {
+    showPassword: "Mostra password",
+    hidePassword: "Nascondi password",
     retrying: 'Impossibile raggiungere Bambuddy. Nuovo tentativo…',
     title: 'Login Bambuddy',
     subtitle: 'Accedi al tuo account',
@@ -7511,6 +7513,7 @@ export default {
   modelViewer: {
     stepConverting: 'Conversione del modello STEP… {{seconds}} s',
     stepSlowHint: 'I file STEP di grandi dimensioni possono richiedere un minuto o più.',
+    webglUnavailable: "L'anteprima 3D richiede WebGL e questo browser non è riuscito ad avviarlo. Verifica che l'accelerazione hardware sia attiva oppure chiudi altre schede con anteprime 3D.",
     openInSlicer: 'Apri nello slicer',
     openInSlicerWith: 'Apri in {{slicer}}',
     moreSlicerOptions: 'Altre opzioni dello slicer',
@@ -10084,8 +10087,10 @@ export default {
       startStaged: "Avvia il lavoro in attesa",
       sensorInterlock: "Bloccato da un sensore",
       powerOnFailed: "La stampante non si è accesa",
+      restoreFile: "Ripristina il file dal cestino",
       loadFilamentOn: "Carica il filamento su",
       plateChangerEmpty: "Cambio piatto vuoto",
+      noSdCard: "Inserisci una scheda SD",
       replaceSpool: "Sostituisci la bobina",
       replaceSpoolOn: "Sostituisci la bobina su",
     },
@@ -10100,6 +10105,7 @@ export default {
     },
     openPrinter: "Apri stampante",
     openQueue: "Apri coda",
+    openTrash: "Apri cestino",
     actionFailed: "Azione non riuscita",
   },
 };

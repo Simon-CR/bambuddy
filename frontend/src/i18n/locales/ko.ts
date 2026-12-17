@@ -1915,7 +1915,7 @@ export default {
       resumeAfterFailureFailed: '큐 재개에 실패했습니다',
     },
     resumeModelAfterFailure: {
-      banner: '모든 {{model}}용 작업이 대기 중입니다 ({{count}}): 비어 있는 모든 {{model}}에서 마지막 출력이 실패했습니다',
+      banner: '모든 {{model}}용 작업이 대기 중입니다 ({{count}}): 비어 있는 {{model}}에서 마지막 출력이 실패했습니다',
       bannerHint: '프린터 문제를 해결한 다음 재개하여 차단을 해제하세요. 작업은 다음으로 비는 {{model}}에서 시작됩니다.',
       confirmMessage: '사용할 수 있는 모든 {{model}} 프린터에서 이전 출력 차단을 해제합니다. 계속하기 전에 프린터가 준비되었는지 확인하세요.',
     },
@@ -3799,6 +3799,8 @@ export default {
     clearQueue: '대기열을 지우시겠습니까?'
   },
   login: {
+    showPassword: "비밀번호 표시",
+    hidePassword: "비밀번호 숨기기",
     retrying: 'Bambuddy에 연결할 수 없습니다. 다시 시도하는 중…',
     title: 'Bambuddy 로그인',
     subtitle: '계정에 로그인하세요',
@@ -7259,6 +7261,7 @@ export default {
   modelViewer: {
     stepConverting: 'STEP 모델 변환 중… {{seconds}}초',
     stepSlowHint: '큰 STEP 파일은 1분 이상 걸릴 수 있습니다.',
+    webglUnavailable: "3D 미리보기에는 WebGL이 필요하지만 이 브라우저에서 시작할 수 없습니다. 하드웨어 가속이 켜져 있는지 확인하거나 3D 미리보기를 표시하는 다른 탭을 닫으세요.",
     openInSlicer: '슬라이서에서 열기',
     openInSlicerWith: '{{slicer}}에서 열기',
     moreSlicerOptions: '슬라이서 옵션 더 보기',
@@ -9722,8 +9725,10 @@ export default {
       startStaged: "대기 중인 작업 시작",
       sensorInterlock: "센서에 의해 차단됨",
       powerOnFailed: "프린터 전원이 켜지지 않았습니다",
+      restoreFile: "휴지통에서 파일 복원",
       loadFilamentOn: "필라멘트 넣기:",
       plateChangerEmpty: "플레이트 체인저 비어 있음",
+      noSdCard: "SD 카드를 넣으세요",
       replaceSpool: "스풀 교체",
       replaceSpoolOn: "스풀 교체:",
     },
@@ -9738,6 +9743,7 @@ export default {
     },
     openPrinter: "프린터 열기",
     openQueue: "대기열 열기",
+    openTrash: "휴지통 열기",
     actionFailed: "작업에 실패했습니다",
   },
 };

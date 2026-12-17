@@ -2022,7 +2022,7 @@ export default {
       resumeAfterFailureFailed: 'Failed to resume queue',
     },
     resumeModelAfterFailure: {
-      banner: 'Jobs for any {{model}} wait ({{count}}): the last print failed on every free {{model}}',
+      banner: 'Jobs for any {{model}} wait ({{count}}): the last print failed on a free {{model}}',
       bannerHint: 'Fix the printers, then resume to clear the gate. The jobs then start on the next free {{model}}.',
       confirmMessage: 'Clear the previous-print gate on every {{model}} printer you can use. Make sure the printers are ready before continuing.',
     },
@@ -3140,7 +3140,7 @@ export default {
     financeBudgetResetDay: 'Reset Day',
     financeBudgetResetDayHelp: 'For short months, reset uses the last day of the month.',
     financeBudgetResetTimezone: 'Reset timezone',
-    financeBudgetResetTimezoneHelp: 'Budget window start is calculated in this timezone.")',
+    financeBudgetResetTimezoneHelp: 'Budget window start is calculated in this timezone.',
     rebuildLedger: 'Rebuild wallet ledger',
     rebuildLedgerStarted: 'Ledger rebuild started',
     rebuildLedgerConfirmTitle: 'Rebuild wallet ledger?',
@@ -3991,6 +3991,8 @@ export default {
 
   // Login page
   login: {
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     retrying: 'Can\'t reach Bambuddy. Retrying…',
     title: 'Bambuddy Login',
     subtitle: 'Sign in to your account',
@@ -7578,6 +7580,7 @@ export default {
   modelViewer: {
     stepConverting: 'Converting STEP model… {{seconds}} s',
     stepSlowHint: 'Large STEP files can take a minute or more.',
+    webglUnavailable: "The 3D preview needs WebGL, and this browser could not start it. Check that hardware acceleration is turned on, or close other tabs that show 3D previews.",
     openInSlicer: 'Open in Slicer',
     openInSlicerWith: 'Open in {{slicer}}',
     moreSlicerOptions: 'More slicer options',
@@ -10153,8 +10156,10 @@ export default {
       startStaged: "Start the staged job",
       sensorInterlock: "Blocked by a sensor",
       powerOnFailed: "Printer did not power on",
+      restoreFile: "Restore the file from the trash",
       loadFilamentOn: "Load filament on",
       plateChangerEmpty: "Plate changer empty",
+      noSdCard: "Insert an SD card",
       replaceSpool: "Replace spool",
       replaceSpoolOn: "Replace spool on",
     },
@@ -10169,6 +10174,7 @@ export default {
     },
     openPrinter: "Open printer",
     openQueue: "Open queue",
+    openTrash: "Open trash",
     actionFailed: "Action failed",
   },
 };

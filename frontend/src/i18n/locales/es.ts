@@ -2004,7 +2004,7 @@ export default {
       resumeAfterFailureFailed: 'Error al reanudar la cola',
     },
     resumeModelAfterFailure: {
-      banner: 'Hay trabajos para cualquier {{model}} esperando ({{count}}): la última impresión falló en cada {{model}} libre',
+      banner: 'Hay trabajos para cualquier {{model}} esperando ({{count}}): la última impresión falló en una {{model}} libre',
       bannerHint: 'Soluciona el problema de las impresoras y reanuda para quitar el bloqueo. Los trabajos empezarán en la próxima {{model}} libre.',
       confirmMessage: 'Quitar el bloqueo por impresión anterior fallida en todas las impresoras {{model}} que puedes usar. Asegúrate de que las impresoras estén listas antes de continuar.',
     },
@@ -3961,6 +3961,8 @@ export default {
 
   // Login page
   login: {
+    showPassword: "Mostrar contraseña",
+    hidePassword: "Ocultar contraseña",
     retrying: 'No se puede conectar con Bambuddy. Reintentando…',
     title: 'Inicio de sesión en Bambuddy',
     subtitle: 'Inicie sesión en su cuenta',
@@ -7532,6 +7534,7 @@ export default {
   modelViewer: {
     stepConverting: 'Convirtiendo el modelo STEP… {{seconds}} s',
     stepSlowHint: 'Los archivos STEP grandes pueden tardar un minuto o más.',
+    webglUnavailable: "La vista previa 3D necesita WebGL y este navegador no pudo iniciarlo. Comprueba que la aceleración por hardware esté activada o cierra otras pestañas con vistas previas 3D.",
     openInSlicer: 'Abrir en el laminador',
     openInSlicerWith: 'Abrir en {{slicer}}',
     moreSlicerOptions: 'Más opciones de laminador',
@@ -10107,8 +10110,10 @@ export default {
       startStaged: "Iniciar el trabajo en espera",
       sensorInterlock: "Bloqueado por un sensor",
       powerOnFailed: "La impresora no se encendió",
+      restoreFile: "Restaurar el archivo de la papelera",
       loadFilamentOn: "Cargar filamento en",
       plateChangerEmpty: "Cambiador de placas vacío",
+      noSdCard: "Inserta una tarjeta SD",
       replaceSpool: "Cambiar bobina",
       replaceSpoolOn: "Cambiar bobina en",
     },
@@ -10123,6 +10128,7 @@ export default {
     },
     openPrinter: "Abrir impresora",
     openQueue: "Abrir cola",
+    openTrash: "Abrir papelera",
     actionFailed: "La acción falló",
   },
 };

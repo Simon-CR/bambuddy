@@ -2004,7 +2004,7 @@ export default {
       resumeAfterFailureFailed: 'Falha ao retomar a fila',
     },
     resumeModelAfterFailure: {
-      banner: 'Trabalhos para qualquer {{model}} aguardando ({{count}}): a última impressão falhou em cada {{model}} livre',
+      banner: 'Trabalhos para qualquer {{model}} aguardando ({{count}}): a última impressão falhou em uma {{model}} livre',
       bannerHint: 'Corrija as impressoras e retome para remover o bloqueio. Os trabalhos começarão na próxima {{model}} livre.',
       confirmMessage: 'Remover o bloqueio de impressão anterior em todas as impressoras {{model}} que você pode usar. Verifique se as impressoras estão prontas antes de continuar.',
     },
@@ -3946,6 +3946,8 @@ export default {
 
   // Login page
   login: {
+    showPassword: "Mostrar senha",
+    hidePassword: "Ocultar senha",
     retrying: 'Não foi possível conectar ao Bambuddy. Tentando novamente…',
     title: 'Login Bambuddy',
     subtitle: 'Faça login na sua conta',
@@ -7511,6 +7513,7 @@ export default {
   modelViewer: {
     stepConverting: 'Convertendo o modelo STEP… {{seconds}} s',
     stepSlowHint: 'Arquivos STEP grandes podem levar um minuto ou mais.',
+    webglUnavailable: "A pré-visualização 3D precisa de WebGL, e este navegador não conseguiu iniciá-lo. Verifique se a aceleração de hardware está ativada ou feche outras abas com pré-visualizações 3D.",
     openInSlicer: 'Abrir no Slicer',
     openInSlicerWith: 'Abrir em {{slicer}}',
     moreSlicerOptions: 'Mais opções de fatiador',
@@ -10084,8 +10087,10 @@ export default {
       startStaged: "Iniciar o trabalho em espera",
       sensorInterlock: "Bloqueado por um sensor",
       powerOnFailed: "A impressora não ligou",
+      restoreFile: "Restaurar o arquivo da lixeira",
       loadFilamentOn: "Carregar filamento em",
       plateChangerEmpty: "Trocador de placas vazio",
+      noSdCard: "Insira um cartão SD",
       replaceSpool: "Trocar o carretel",
       replaceSpoolOn: "Trocar o carretel em",
     },
@@ -10100,6 +10105,7 @@ export default {
     },
     openPrinter: "Abrir impressora",
     openQueue: "Abrir fila",
+    openTrash: "Abrir lixeira",
     actionFailed: "A ação falhou",
   },
 };

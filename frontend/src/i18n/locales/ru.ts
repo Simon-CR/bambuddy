@@ -1939,7 +1939,7 @@ export default {
       resumeAfterFailureFailed: "Не удалось возобновить очередь",
     },
     resumeModelAfterFailure: {
-      banner: 'Задания для любого {{model}} ждут ({{count}}): последняя печать не удалась на каждом свободном {{model}}',
+      banner: 'Задания для любого {{model}} ждут ({{count}}): последняя печать не удалась на свободном {{model}}',
       bannerHint: 'Устраните проблему на принтерах, затем продолжите, чтобы снять блокировку. Задания начнутся на следующем свободном {{model}}.',
       confirmMessage: 'Снять блокировку после неудачной печати на всех доступных вам принтерах {{model}}. Убедитесь, что принтеры готовы, прежде чем продолжить.',
     },
@@ -3791,6 +3791,8 @@ export default {
     clearQueue: "Очистить очередь печати?",
   },
   login: {
+    showPassword: "Показать пароль",
+    hidePassword: "Скрыть пароль",
     retrying: "Bambuddy недоступен. Повторная попытка…",
     title: "Вход в Bambuddy",
     subtitle: "Войдите в свою учётную запись",
@@ -7247,6 +7249,7 @@ export default {
   modelViewer: {
     stepConverting: "Преобразование STEP-модели… {{seconds}} с",
     stepSlowHint: "Большие STEP-файлы могут обрабатываться минуту и дольше.",
+    webglUnavailable: "Для 3D-просмотра нужен WebGL, но этот браузер не смог его запустить. Проверьте, включено ли аппаратное ускорение, или закройте другие вкладки с 3D-просмотром.",
     openInSlicer: "Открыть в слайсере",
     openInSlicerWith: "Открыть в {{slicer}}",
     moreSlicerOptions: "Другие варианты слайсера",
@@ -9704,8 +9707,10 @@ export default {
       startStaged: "Запустить подготовленное задание",
       sensorInterlock: "Заблокировано датчиком",
       powerOnFailed: "Принтер не включился",
+      restoreFile: "Восстановить файл из корзины",
       loadFilamentOn: "Загрузите филамент в",
       plateChangerEmpty: "Устройство смены пластин пусто",
+      noSdCard: "Вставьте SD-карту",
       replaceSpool: "Заменить катушку",
       replaceSpoolOn: "Заменить катушку в",
     },
@@ -9720,6 +9725,7 @@ export default {
     },
     openPrinter: "Открыть принтер",
     openQueue: "Открыть очередь",
+    openTrash: "Открыть корзину",
     actionFailed: "Не удалось выполнить действие",
   },
 };

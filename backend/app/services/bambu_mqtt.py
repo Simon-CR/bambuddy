@@ -25,7 +25,11 @@ import paho.mqtt.client as mqtt
 from backend.app.services.hms_actions import HMSAction, get_actions_for_error_code
 from backend.app.services.hms_errors import alert_level_from_print_error, describe_fault
 from backend.app.services.slot_filament_weight import FilamentWeight
-from backend.app.utils.ams_drying import ACTIVE_DRY_STATUSES, DRY_COUNTDOWN_STALL_SECONDS
+from backend.app.utils.ams_drying import (
+    ACTIVE_DRY_STATUSES,
+    DRY_COUNTDOWN_STALL_SECONDS,
+    firmware_drying_target,
+)
 from backend.app.utils.ams_humidity import ams_humidity_percent
 from backend.app.utils.paho_teardown import discard_queued_publishes, retire_paho_client
 from backend.app.utils.tray_ids import (
@@ -1884,6 +1888,12 @@ class BambuMQTTClient:
         # reason); cleared when the next start is sent. The start watchdog
         # reads it to stop waiting for a print that will not come.
         self.last_start_refusal: tuple[str, str | None] | None = None
+        # Every gcode_state the printer reported since the last print start was
+        # sent, in order; cleared when the next start is sent. The start
+        # watchdog polls every few seconds, and a printer that refuses a file
+        # during setup (H3C, HMS 0502-4014) can pass through PREPARE between
+        # two polls; this keeps that visible (#3886).
+        self.states_since_start: list[str] = []
         self._is_dual_nozzle: bool = False  # Set when device.extruder.info has >= 2 entries
         self._message_log: deque[MQTTLogEntry] = deque(maxlen=100)
         self._logging_enabled: bool = False
@@ -4686,6 +4696,8 @@ class BambuMQTTClient:
             if current > 0:
                 if seen_before and previous == 0:
                     self._drying_stops_sent.discard(ams_id)
+                cached_target = self._drying_targets.get(ams_id)
+                fw_target = firmware_drying_target(ams_unit)
                 cycle = self._dry_cycles.get(ams_id)
                 if cycle is None or previous == 0:
                     cycle = {
@@ -4693,11 +4705,17 @@ class BambuMQTTClient:
                         # A rise from an observed 0 is the cycle's first minute.
                         # A first sighting already counting down is not.
                         "start_seen": seen_before,
-                        "target": self._drying_targets.get(ams_id),
+                        "target": dict(cached_target) if cached_target else None,
                     }
                     self._dry_cycles[ams_id] = cycle
                 elif current > int(cycle["peak"]):
                     cycle["peak"] = current
+                if fw_target:
+                    existing = cycle.get("target")
+                    base = existing if isinstance(existing, dict) else (cached_target or {})
+                    cycle["target"] = {**base, **fw_target}
+                elif cycle.get("target") is None and cached_target:
+                    cycle["target"] = dict(cached_target)
                 # The slots this cycle dries, on a rack AMS: its drying zone's,
                 # from the first push that reports them (#3891).
                 if not cycle.get("slots"):
@@ -4716,6 +4734,7 @@ class BambuMQTTClient:
             )
             if previous > 0 and current == 0:
                 stopped = ams_id in self._drying_stops_sent
+                cycle = self._dry_cycles.pop(ams_id, None) or {"peak": previous, "start_seen": False, "target": None}
                 if cut_off:
                     # Not a finished cycle: nothing may act on it as one, as
                     # the drying auto-off did by switching the plug off again
@@ -4731,10 +4750,12 @@ class BambuMQTTClient:
                         previous,
                     )
                 else:
-                    self._log_drying_cycle_end(ams_id, previous, ams_unit, self._drying_targets.pop(ams_id, None))
+                    popped_target = self._drying_targets.pop(ams_id, None)
+                    cycle_target = cycle.get("target")
+                    log_target = cycle_target if isinstance(cycle_target, dict) else popped_target
+                    self._log_drying_cycle_end(ams_id, previous, ams_unit, log_target)
                     if self.on_drying_complete:
                         self.on_drying_complete(ams_id)
-                cycle = self._dry_cycles.pop(ams_id, None) or {"peak": previous, "start_seen": False, "target": None}
                 if self.on_drying_cycle_end:
                     self.on_drying_cycle_end(
                         self._drying_cycle_end(
@@ -5252,6 +5273,8 @@ class BambuMQTTClient:
 
         # Update state fields
         if "gcode_state" in data:
+            if data["gcode_state"] != self.state.state and len(self.states_since_start) < 32:
+                self.states_since_start.append(data["gcode_state"])
             self.state.state = data["gcode_state"]
         if "gcode_file" in data:
             self.state.gcode_file = data["gcode_file"]
@@ -7312,6 +7335,7 @@ class BambuMQTTClient:
             # the archive even before the printer echoes subtask_id back (#1485).
             self.last_dispatch_subtask_id = submission_id
             self.last_start_refusal = None
+            self.states_since_start = []
 
             # Tri-state calibration options → BambuStudio's getValueInt encoding:
             # off=0 (never), on=1 (force every print), auto=2 (printer runs it
@@ -8567,9 +8591,15 @@ class BambuMQTTClient:
         Returns:
             True if command was sent, False otherwise
         """
-        # Use M104 for non-blocking
-        # Always use T parameter for H2D compatibility
-        result = self.send_gcode(f"M104 T{nozzle} S{target}")
+        from backend.app.utils.printer_models import is_dual_nozzle_model
+
+        # M104 is non-blocking. On a two-nozzle printer T picks the nozzle; a
+        # single-nozzle printer gets the plain form its slicer profile sends,
+        # as the H3C ignores "M104 T0 S..." (#3962).
+        if nozzle != 0 or self._is_dual_nozzle or is_dual_nozzle_model(self.model):
+            result = self.send_gcode(f"M104 T{nozzle} S{target}")
+        else:
+            result = self.send_gcode(f"M104 S{target}")
         # H2D quirk: left nozzle (nozzle=1) target isn't reported in MQTT
         # Track it locally so we can display it correctly
         if result and nozzle == 1:

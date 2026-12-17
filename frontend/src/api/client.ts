@@ -3170,10 +3170,12 @@ export interface DiscoveredTasmotaDevice {
 export type QueueTodoKind =
   | 'plate_clear'
   | 'plate_changer_empty'
+  | 'no_sd_card'
   | 'load_filament'
   | 'start_staged'
   | 'sensor_interlock'
-  | 'power_on_failed';
+  | 'power_on_failed'
+  | 'restore_file';
 export interface QueueTodoFilament {
   type: string;
   color: string;
@@ -3215,6 +3217,9 @@ export interface PrintQueueItem {
   target_location: string | null;  // Target location filter for model-based assignment
   required_filament_types: string[] | null;  // Required filament types for model-based assignment
   waiting_reason: string | null;  // Why this job hasn't started yet (empty once it can)
+  // Models whose printers a waiting "any model" job is held from by their failed
+  // last print, for the Resume banner (#3965). Empty otherwise.
+  gate_failed_models?: string[];
   // Cross-model alternatives (#671), in priority order. Empty for ordinary
   // items. Present until dispatch resolves one, after which library_file_id and
   // target_model name the candidate that actually ran.
@@ -7350,6 +7355,10 @@ export const api = {
     }),
   getCloudSettings: (version = '02.04.00.70') =>
     request<SlicerSettingsResponse>(`/cloud/settings?version=${version}`),
+  // Bambu's own presets to inherit from, from Bambu Studio's profiles: the
+  // cloud list no longer has them (#3982).
+  getCloudBasePresets: () =>
+    request<SlicerSettingsResponse>('/cloud/base-presets'),
   getBuiltinFilaments: () =>
     request<BuiltinFilament[]>('/cloud/builtin-filaments'),
   getFilamentIdMap: () =>
